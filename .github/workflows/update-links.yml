@@ -1,8 +1,8 @@
 name: Update 图卦 links
 on:
   schedule:
-    # 02:17 UTC = 10:17 China Standard Time
-    - cron: '17 2 * * *'
+    # 05:00–15:00 UTC = 13:00–23:00 China Standard Time, every 30 minutes
+    - cron: '0,30 5-15 * * *'
   workflow_dispatch:
   push:
     branches: [main]

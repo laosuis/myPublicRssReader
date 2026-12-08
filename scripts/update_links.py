@@ -3,7 +3,7 @@
 import json
 import re
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 
@@ -34,6 +34,10 @@ parser = Links(); parser.feed(page)
 items = list({item["url"]: item for item in parser.items}.values())
 if not items:
     raise SystemExit("No matching Dapenti 图卦 links found; refusing to overwrite existing data")
+china_today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
+if not any(china_today in item["title"] for item in items):
+    print(f"Today's 图卦 ({china_today}) is not available yet; keeping existing data")
+    raise SystemExit(0)
 with open("links.json", "w", encoding="utf-8") as out:
     json.dump({"source": SOURCE, "updatedAt": datetime.now(timezone.utc).isoformat(), "items": items}, out, ensure_ascii=False, indent=2)
     out.write("\n")
