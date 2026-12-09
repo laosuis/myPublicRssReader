@@ -33,13 +33,11 @@ def render_item(item, index, use_wechat_url):
     url = item["url"]
     if use_wechat_url:
         url = url.replace("/blog/more-new-v5.asp", "/blog/readforwx.asp")
-    match = re.search(r"(20\d{6})", item["title"])
-    date = match.group(1) if match else ""
     return (
         '<li class="item"><a class="link" href="{}" target="_blank" '
         'rel="noopener noreferrer"><span class="num">{:02d}</span>'
-        '<span class="title">{}</span><span class="date">{}</span></a></li>'
-    ).format(escape(url, quote=True), index, escape(item["title"]), date)
+        '<span class="title">{}</span></a></li>'
+    ).format(escape(url, quote=True), index, escape(item["title"]))
 
 def update_static_page(path, items, use_wechat_url):
     with open(path, encoding="utf-8") as page_file:

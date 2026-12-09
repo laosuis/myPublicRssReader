@@ -36,11 +36,7 @@
       title.className = 'title';
       title.textContent = entry.title;
 
-      const date = document.createElement('span');
-      date.className = 'date';
-      date.textContent = (entry.title.match(/(20\d{6})/) || [])[1] || '';
-
-      link.append(number, title, date);
+      link.append(number, title);
       item.append(link);
       list.append(item);
     }
