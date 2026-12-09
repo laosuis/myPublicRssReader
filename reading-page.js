@@ -5,7 +5,6 @@
     : url;
 
   const list = document.querySelector('#list');
-  const count = document.querySelector('#count');
   const updated = document.querySelector('#updated');
 
   // The article list is embedded in the HTML, so it remains usable offline.
@@ -19,7 +18,6 @@
     if (currentLinks.length === nextLinks.length && currentLinks.every((url, index) => url === nextLinks[index])) return;
 
     list.replaceChildren();
-    count.textContent = `${entries.length} 篇`;
     for (const [index, entry] of entries.entries()) {
       const item = document.createElement('li');
       item.className = 'item';
