@@ -1,8 +1,19 @@
 name: Update 图卦 links
 on:
   schedule:
-    # 05:00–15:00 UTC = 13:00–23:00 China Standard Time, every 30 minutes
-    - cron: '0,30 5-15 * * *'
+    # Every 43 minutes from 13:13 through 23:58 China Standard Time (UTC+8).
+    # GitHub cron uses UTC; this sequence crosses hour boundaries.
+    - cron: '13,56 5 * * *'
+    - cron: '39 6 * * *'
+    - cron: '22 7 * * *'
+    - cron: '5,48 8 * * *'
+    - cron: '31 9 * * *'
+    - cron: '14,57 10 * * *'
+    - cron: '40 11 * * *'
+    - cron: '23 12 * * *'
+    - cron: '6,49 13 * * *'
+    - cron: '32 14 * * *'
+    - cron: '15,58 15 * * *'
   workflow_dispatch:
   push:
     branches: [main]
