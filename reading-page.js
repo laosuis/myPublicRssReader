@@ -8,6 +8,10 @@
   const count = document.querySelector('#count');
   const updated = document.querySelector('#updated');
 
+  // The article list is embedded in the HTML, so it remains usable offline.
+  // The JSON fetch only refreshes it when served over HTTP(S).
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+
   function render(entries) {
     const existing = list.querySelectorAll('a.link');
     const currentLinks = Array.from(existing, (link) => link.href);
@@ -54,8 +58,7 @@
       updated.textContent = `${entries.length} 篇文章 · 更新于 ${new Date(data.updatedAt).toLocaleString('zh-CN')}`;
       render(entries);
     })
-    .catch((error) => {
-      updated.textContent = error.message;
-      list.innerHTML = '<li class="error">请通过网页服务器打开本页面。</li>';
+    .catch(() => {
+      // Keep the embedded list visible if the refresh request is unavailable.
     });
 })();
