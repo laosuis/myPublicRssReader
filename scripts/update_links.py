@@ -84,6 +84,12 @@ for item in new_items + old_items:
     if key not in seen:
         seen.add(key)
         items.append(item)
+
+# Do not create a commit for a polling run that found no content changes.
+if items == old_items:
+    print(f"No new or changed links; keeping {len(old_items)} existing links")
+    raise SystemExit(0)
+
 with open("links.json", "w", encoding="utf-8") as out:
     json.dump({"source": SOURCE, "updatedAt": datetime.now(timezone.utc).isoformat(), "items": items}, out, ensure_ascii=False, indent=2)
     out.write("\n")
