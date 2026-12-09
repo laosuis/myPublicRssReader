@@ -32,7 +32,7 @@ class Links(HTMLParser):
 def render_item(item, index, use_wechat_url):
     url = item["url"]
     if use_wechat_url:
-        url = url.replace("/blog/more-new-v5.asp", "/blog/readforwx.asp")
+        url = url.replace("/blog/more-new-v5.asp", "/blog/more.asp")
     return (
         '<li class="item"><a class="link" href="{}" target="_blank" '
         'rel="noopener noreferrer"><span class="num">{:02d}</span>'

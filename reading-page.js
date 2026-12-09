@@ -1,7 +1,7 @@
 (() => {
   const config = window.READING_PAGE_CONFIG || {};
   const articleUrl = (url) => config.urlTransform === 'wechat'
-    ? url.replace('/blog/more-new-v5.asp', '/blog/readforwx.asp')
+    ? url.replace('/blog/more-new-v5.asp', '/blog/more.asp')
     : url;
 
   const list = document.querySelector('#list');
