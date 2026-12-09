@@ -26,12 +26,12 @@ jobs:
         run: python scripts/update_links.py
       - name: Commit changes
         run: |
-          if git diff --quiet -- links.json; then
-            echo 'No link changes.'
+          if git diff --quiet -- links.json index.html wx.html; then
+            echo 'No link or page changes.'
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add links.json
+          git add links.json index.html wx.html
           git commit -m '更新喷嚏图卦链接'
           git push

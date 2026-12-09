@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fetch the latest Dapenti 图卦 links from Tophub and update links.json."""
 import json
+from html import escape
 import re
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -8,6 +9,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin
 
 SOURCE = "https://tophub.today/n/RrvWqNDe5z"
+PAGES = (("index.html", False), ("wx.html", True))
 
 class Links(HTMLParser):
     def __init__(self):
@@ -26,6 +28,35 @@ class Links(HTMLParser):
             if title.startswith("【喷嚏图卦") and "dapenti.com/blog/" in url:
                 self.items.append({"title": title, "url": url})
             self.current = None; self.parts = []
+
+def render_item(item, index, use_wechat_url):
+    url = item["url"]
+    if use_wechat_url:
+        url = url.replace("/blog/more-new-v5.asp", "/blog/readforwx.asp")
+    match = re.search(r"(20\d{6})", item["title"])
+    date = match.group(1) if match else ""
+    return (
+        '<li class="item"><a class="link" href="{}" target="_blank" '
+        'rel="noopener noreferrer"><span class="num">{:02d}</span>'
+        '<span class="title">{}</span><span class="date">{}</span></a></li>'
+    ).format(escape(url, quote=True), index, escape(item["title"]), date)
+
+def update_static_page(path, items, use_wechat_url):
+    with open(path, encoding="utf-8") as page_file:
+        page = page_file.read()
+    start_marker = '<ol class="list" id="list">'
+    end_marker = "</ol>"
+    start = page.find(start_marker)
+    end = page.find(end_marker, start + len(start_marker)) if start >= 0 else -1
+    if start < 0 or end < 0:
+        raise SystemExit(f"Could not find article list in {path}")
+    rows = "\n" + "\n".join(
+        render_item(item, index, use_wechat_url)
+        for index, item in enumerate(items, 1)
+    ) + "\n"
+    page = page[:start + len(start_marker)] + rows + page[end:]
+    with open(path, "w", encoding="utf-8") as page_file:
+        page_file.write(page)
 
 request = urllib.request.Request(SOURCE, headers={"User-Agent": "Mozilla/5.0 (compatible; GitHubActions/1.0)"})
 with urllib.request.urlopen(request, timeout=30) as response:
@@ -58,4 +89,6 @@ for item in new_items + old_items:
 with open("links.json", "w", encoding="utf-8") as out:
     json.dump({"source": SOURCE, "updatedAt": datetime.now(timezone.utc).isoformat(), "items": items}, out, ensure_ascii=False, indent=2)
     out.write("\n")
+for path, use_wechat_url in PAGES:
+    update_static_page(path, items, use_wechat_url)
 print(f"Updated {len(items)} links")
