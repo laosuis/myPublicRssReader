@@ -9,6 +9,11 @@
   const updated = document.querySelector('#updated');
 
   function render(entries) {
+    const existing = list.querySelectorAll('a.link');
+    const currentLinks = Array.from(existing, (link) => link.href);
+    const nextLinks = entries.map((entry) => new URL(articleUrl(entry.url), document.baseURI).href);
+    if (currentLinks.length === nextLinks.length && currentLinks.every((url, index) => url === nextLinks[index])) return;
+
     list.replaceChildren();
     count.textContent = `${entries.length} 篇`;
     for (const [index, entry] of entries.entries()) {
