@@ -39,9 +39,24 @@ def render_item(item, index, use_wechat_url):
         '<span class="title">{}</span></a></li>'
     ).format(escape(url, quote=True), index, escape(item["title"]))
 
-def update_static_page(path, items, use_wechat_url):
+def format_updated_at(value):
+    shanghai = timezone(timedelta(hours=8))
+    updated = datetime.fromisoformat(value).astimezone(shanghai)
+    return f"{updated.year}/{updated.month}/{updated.day} {updated:%H:%M:%S}"
+
+
+def update_static_page(path, items, use_wechat_url, updated_at):
     with open(path, encoding="utf-8") as page_file:
         page = page_file.read()
+    metadata = f'{len(items)} 篇文章 · 更新于 {format_updated_at(updated_at)}'
+    page, replacements = re.subn(
+        r'(<div class="meta" id="updated">).*?(</div>)',
+        lambda match: match.group(1) + metadata + match.group(2),
+        page,
+        count=1,
+    )
+    if replacements != 1:
+        raise SystemExit(f"Could not find metadata in {path}")
     start_marker = '<ol class="list" id="list">'
     end_marker = "</ol>"
     start = page.find(start_marker)
@@ -90,9 +105,10 @@ if items == old_items:
     print(f"No new or changed links; keeping {len(old_items)} existing links")
     raise SystemExit(0)
 
+updated_at = datetime.now(timezone.utc).isoformat()
 with open("links.json", "w", encoding="utf-8") as out:
-    json.dump({"source": SOURCE, "updatedAt": datetime.now(timezone.utc).isoformat(), "items": items}, out, ensure_ascii=False, indent=2)
+    json.dump({"source": SOURCE, "updatedAt": updated_at, "items": items}, out, ensure_ascii=False, indent=2)
     out.write("\n")
 for path, use_wechat_url in PAGES:
-    update_static_page(path, items, use_wechat_url)
+    update_static_page(path, items, use_wechat_url, updated_at)
 print(f"Updated {len(items)} links")
